@@ -1,32 +1,30 @@
-/* Draws the logo (#wide) and app icon (#icon) from the game's own 3D crab and apple. See make.sh */
+/* Draws the logo (#wide) and app icon (#icon) from the game's own 3D crab: a stick traces a star in the sand. No letters or words (the teacher's choice). See make.sh */
 import * as THREE from 'three';
 import { makeCrab } from '../../src/crab.js';
-import { SHAPES, shellPath, shellRibs } from '../../src/shapes.js';
 const icon = location.hash === '#icon', W = icon ? 1024 : 1600, H = icon ? 1024 : 900, INK = '#3a2413';
 document.body.style.cssText = `margin:0;width:${W}px;height:${H}px;position:relative;overflow:hidden`;
 const layer = (html) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0'; d.innerHTML = html; document.body.append(d); return d; };
 const defs = `<defs>${[['s', '#ffe9b4', '#e2ae62'], ['w1', '#8fe0d8', '#2b98a8'], ['w2', '#ffffff', '#ffe9b8'], ['r', '#ff9d70', '#cf4a26'], ['st', '#ffe0d0', '#f29a80']].map(([i, a, b]) => `<linearGradient id="${i}" x2="0" y2="1"><stop offset=".1" stop-color="${a}"/><stop offset=".9" stop-color="${b}"/></linearGradient>`).join('')}</defs>`;
 const svg = (s) => layer(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 ${icon ? 0 : 34} ${W} ${H}" style="font-family:Baloo;font-weight:800">${defs}${s}</svg>`);
-/* every letter comes from the lines the pupils write (never a book-style "a"). [path, left, right] */
-const CAPS = { T: ['M18 4H86M52 4V100'], S: ['M74 18C62 0 24 2 24 28C24 52 78 46 78 74C78 104 32 106 20 84'] };
-const lines = (ch) => (CAPS[ch] || SHAPES[ch]).join('');
-function row(text, x, y, k, gap) { return [...text].map((ch, n) => { if (ch === ' ') { x += 46 * k; return null; } const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', lines(ch)); let a = 1e9, b = -1e9; for (let q = 0, L = p.getTotalLength(); q <= L; q += 2) { const v = p.getPointAtLength(q).x; a = Math.min(a, v); b = Math.max(b, v); } const g = { d: lines(ch), at: `translate(${x - a * k} ${y}) scale(${k})`, n }; x += (b - a) * k + gap; g.end = x - gap; return g; }).filter(Boolean); }
-const draw = (L, col, w, dy = 0) => `<g transform="translate(0 ${dy})">${L.map(g => `<path transform="${g.at}" d="${g.d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g>`;
+/* a star with soft corners, drawn from the top to the left and round to the right */
+const star = (() => { const V = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 - i * Math.PI / 5, q = i % 2 ? 0.53 : 1; return [Math.cos(a) * q, Math.sin(a) * q]; }), mix = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f].map(v => v.toFixed(4)).join(' '); return 'M' + V.map((v, i) => { const f = 0.24; return `${i ? 'L' : ''}${mix(v, V[(i + 9) % 10], f)}Q${v.map(q => q.toFixed(4)).join(' ')} ${mix(v, V[(i + 1) % 10], f)}`; }).join('') + 'Z'; })();
+/* a star line in the sand: the first part is already traced, dots show the rest, the stick is at the end of the groove */
+function traced(x, y, kx, ky, part, w) { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', star); const n = p.getTotalLength(), P = []; for (let i = 0; i <= 600; i++) { const v = p.getPointAtLength(n * i / 600); P.push([x + v.x * kx, y + v.y * ky]); }
+  const m = Math.round(600 * part), line = (L) => 'M' + L.map(v => v.map(q => q.toFixed(1)).join(' ')).join('L'), done = line(P.slice(0, m + 1)), s = (d, c, k, dy = 0, more = '') => `<path d="${d}" transform="translate(0 ${dy})" fill="none" stroke="${c}" stroke-width="${k * w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+  const rest = P.slice(m + 24, 584), dots = []; let far = 1e9; rest.forEach((v, i) => { far += i ? Math.hypot(v[0] - rest[i - 1][0], v[1] - rest[i - 1][1]) : 0; if (far > w * 1.15) { dots.push(v); far = 0; } });
+  return { tip: P[m], art: s(done, '#fff3cf', 1.5, -2) + s(done, '#c98f4c', 1.2, 4) + s(done, '#7a4a1e', 0.86) + s(done, '#a86c30', 0.6, w * 0.13) + dots.map(v => `<circle cx="${v[0]}" cy="${v[1]}" r="${w * 0.27}" fill="#fffaf0" stroke="#b67a3c" stroke-width="${w * 0.1}"/>`).join('') }; }
+const stick = ([x, y], [X, Y], w) => [[INK, 1.7], ['#8a5a2c', 1], ['#c08a4e', 0.34]].map(([c, k], i) => `<path d="M${x} ${y}L${(x + X) / 2 + 14} ${(y + Y) / 2 + 8}L${X} ${Y}" fill="none" stroke="${c}" stroke-width="${w * k}" stroke-linecap="round" stroke-linejoin="round" ${i === 2 ? `transform="translate(${-w * 0.2} ${-w * 0.1})"` : ''}/>`).join('') + `<g transform="translate(${x + (X - x) * 0.7 + 10} ${y + (Y - y) * 0.7 + 6}) rotate(12) scale(${w / 34})"><path d="M6 0C30 -52 96 -58 138 -10C100 34 40 40 6 0Z" fill="#7cbf4b" stroke="${INK}" stroke-width="12" stroke-linejoin="round"/><path d="M14 -2Q66 -16 108 -9" fill="none" stroke="#4d8a2c" stroke-width="7" stroke-linecap="round"/></g>`;
+const blob = (d, fill, w, deep) => `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${w * 2.2}" stroke-linejoin="round" transform="translate(0 ${deep})"/><path d="${d}" fill="${fill}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const foam = (d, w, o = 1) => `<path d="${d}" fill="none" stroke="#fffaf0" stroke-width="${w}" stroke-linecap="round" opacity="${o}"/>`;
 function three(draw, camAt, at, fov = 20) { const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;inset:0;filter:' + [[3, 0], [-3, 0], [0, 3], [0, -3]].map(([x, y]) => `drop-shadow(${x}px ${y}px 0 ${INK})`).join(' '); document.body.append(c); const r = new THREE.WebGLRenderer({ canvas: c, alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(W, H);
   const s = new THREE.Scene(); s.add(new THREE.HemisphereLight(0xfff6e6, 0xb09a60, 1.9)); const d = new THREE.DirectionalLight(0xfff0d0, 2.4); d.position.set(-4, 7, 5); s.add(d); const k = new THREE.PerspectiveCamera(fov, W / H, 0.1, 80); k.position.set(...camAt); k.lookAt(...at); draw(s); r.render(s, k); }
 const crab = (p, r, z) => (s) => { const c = makeCrab(); c.position.set(...p); c.rotation.set(...r); c.scale.setScalar(z); s.add(c); };
 {
-  if (icon) {
-    /* a shell with the letter a, and the crab looking over it */
-    three(crab([0, 1.45, 0], [0.5, 0, 0], 2.55), [0, 1.4, 17], [0, 0.55, 0]);
-    svg(`<g transform="translate(62 292) scale(9 7.2)" stroke-linejoin="round"><path d="${shellPath}" fill="${INK}" stroke="${INK}" stroke-width="5" transform="translate(0 1.4)"/><path d="${shellPath}" fill="url(#st)"/><path d="${shellRibs}" fill="none" stroke="#d9694d" stroke-width="2" stroke-linecap="round" opacity=".55"/></g><g transform="translate(242 232) scale(5.4)" fill="none" stroke-linecap="round" stroke-linejoin="round">${[['#fffaf0', 27], [INK, 18], ['#c4622d', 10]].map(([c, w]) => SHAPES.a.map(d => `<path d="${d}" stroke="${c}" stroke-width="${w}"/>`).join('')).join('')}</g>`);
-  } else {
-    const w0 = row('Trace', 0, 0, 3.5, 100), L = row('Trace', 800 - w0.at(-1).end / 2, 176, 3.5, 100), s0 = row('in the Sand', 0, 0, 1.12, 36), S = row('in the Sand', 730 - s0.at(-1).end / 2, 668, 1.12, 36);
-    const wave = 'M96 770C220 640 330 604 460 612 640 624 760 652 900 626 1060 596 1170 562 1300 570 1450 580 1540 668 1516 774 1494 862 1390 884 1220 872 920 850 480 884 96 770Z';
-    svg(`<path d="${wave}" fill="${INK}" stroke="${INK}" stroke-width="34" stroke-linejoin="round" transform="translate(0 14)"/>${draw(L, INK, 45, 26)}${draw(L, INK, 45)}${draw(L, '#b67a3c', 37, 22)}${draw(L, '#f3cd8b', 37)}${draw(L, '#fff3cf', 20.5, 5)}${draw(L, '#5e3714', 18)}${draw(L, '#a86c30', 13, 7)}
-      <path d="${wave}" fill="url(#w1)" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/><path d="M150 748C250 660 340 630 460 638 640 650 770 678 905 652 1060 622 1170 590 1296 596 1420 604 1500 676 1486 762 1472 828 1392 842 1348 806 1312 774 1330 716 1378 716 1410 718 1424 746 1410 766" fill="none" stroke="#fffaf0" stroke-width="22" stroke-linecap="round"/><path d="M300 826q90 16 180 10M1000 836q110 -2 190 4" fill="none" stroke="#fffaf0" stroke-width="9" stroke-linecap="round" opacity=".8"/>
-      ${draw(S, INK, 33, 8)}${draw(S, INK, 33)}${draw(S, '#fff6dc', 15.5)}`);
-    three(crab([2.55, 1.95, 0], [0.7, -0.12, 0.03], 1.7), [0, 0.4, 18], [0, 0.4, 0]);
-  }
+  const sand = icon ? 'M70 600C60 380 230 262 512 262 800 262 970 390 956 610 940 830 760 940 512 940 260 940 82 830 70 600Z' : 'M150 520C150 320 420 236 800 236 1190 236 1456 330 1452 530 1448 720 1180 800 800 800 410 800 150 720 150 520Z';
+  const wave = icon ? 'M44 800C150 716 250 716 360 768 470 820 570 820 680 758 800 690 960 700 984 806 1004 910 900 976 760 984 600 992 360 996 220 976 110 958 40 890 44 800Z' : 'M96 770C220 660 330 640 460 672 620 712 760 730 900 690 1060 640 1170 610 1300 612 1450 616 1540 690 1516 784 1494 868 1390 888 1220 878 920 860 480 890 96 770Z';
+  const curl = icon ? 'M96 806C180 758 260 764 350 810 470 868 590 862 700 800 800 742 926 756 934 826 938 884 870 904 842 872 824 846 846 822 868 834' : 'M160 756C260 690 350 678 460 708 640 754 770 766 905 730 1060 686 1170 656 1290 654 1420 656 1500 706 1486 776 1472 836 1396 846 1356 814 1326 784 1340 736 1382 734 1412 736 1424 760 1408 778';
+  const T = icon ? traced(500, 556, 212, 206, 0.82, 48) : traced(830, 474, 212, 196, 0.82, 46);
+  svg(blob(sand, 'url(#s)', 14, 16) + T.art + stick(T.tip, icon ? [900, 232] : [1290, 120], icon ? 34 : 34) + blob(wave, 'url(#w1)', 14, 14) + foam(curl, icon ? 24 : 22));
+  if (icon) three(crab([-1.05, 1.42, 0], [0.6, 0.1, 0], 1.45), [0, 0, 17], [0, 0, 0]); else three(crab([-2.45, 1.95, 0], [0.6, 0.12, 0], 1.7), [0, 0.4, 18], [0, 0.4, 0]);
   document.title = 'ready';
 }
