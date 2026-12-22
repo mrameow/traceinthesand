@@ -126,11 +126,14 @@ export const DRAW = {
     cone(25, 121, 151, 6.4, 0xf3dcbc, 8); cone(25, 141, 158, 3.1, 0x2f241f, 8.6); T('M25 50V122', 6.4, 0xf2c14a, { y: 8 }); T('M25 75A25 25 0 0 1 75 75A25 25 0 0 1 56 99.300', 6.2, 0xf2c14a, { y: 8 });
     T('M35 95.500A25 25 0 0 0 46 99.700', 6.2, 0xf0909a, { y: 8 }); T('M46 99.700A25 25 0 0 0 57 99', 6.7, 0xaab7bf, { y: 8 }); line('M48.500 94.500V105.500M53.500 94V105', 0x6d7a82, 0.9, 15); line('M22.500 52V120', 0xffe39a, 1.1, 14.2); line('M28 52V120', 0xc98f22, 1.1, 13.8); shine('M34 59Q42 53.500 52 54', 14.5, 1.3);
   },
-  q({ T, P, C, line, dot, eye, part, root }) { /* quiet: the head, and a hand that comes to the lips */
+  q({ T, P, C, line, dot, eye, part, root, k }) { /* quiet: the head, and a hand that comes to the lips */
     P('M19 76C9 40 28 26 41 34C48 22 62 27 64 36C77 36 80 50 74 62L50 52Z', 8, HAIR); C(18, 80, 7, SKIN2, { h: 6, up: 4 }); C(46, 76, 27, SKIN, { h: 14, ry: 27 }); P('M21 70Q20 44 46 44Q70 44 71 66Q62 54 48 58Q32 54 21 70Z', 7, HAIR, { y: 11 });
     eye(36, 73, 3.8, 20); eye(54, 73, 3.8, 20); line('M31 65Q36 61.500 41 65M49 65Q54 61.500 59 65', K, 1.1, 20); C(45, 90, 4, 0xa63a34, { h: 3, up: 13, ry: 4.6 }); dot(29, 83, 3, 0xe8a184, 18); dot(61, 83, 3, 0xe8a184, 18);
-    const arm = part(); T('M75 88V140L94 121', 6.4, 0x3b8f9c, { y: 21 }); T('M75 89V91', 7, 0x7cc6c9, { y: 21 }); T('M75 52V68', 3, SKIN, { y: 21 }); P('M66 73Q66 65 73 65H80Q86 67 85 76Q84 86 75 86Q66 86 66 73Z', 11, SKIN, { y: 16, round: 3 }); line('M67.500 72.500H76M67.500 78H76', SKIN2, 1, 27.5); dot(75, 51, 1.7, 0xf0c8a4, 24);
-    root.userData.act = (s) => { arm.position.x = -0.42 * Math.sin(Math.min(1, s * 1.35) * Math.PI) ** 0.7 * 3; arm.position.z = 0.1 * Math.sin(s * Math.PI); };
+    const arm = part(); T('M75 88V140L94 121', 6.4, 0x3b8f9c, { y: 21 }); T('M75 90V91.5', 7.2, 0x7cc6c9, { y: 23 }); P('M66 76Q66 70 72 70H82Q88 70 87 78Q85 84.5 76 84.5Q66 84.5 66 76Z', 8, SKIN, { y: 15, round: 3 });
+    /* the pointer finger is the one beside the thumb; the other three are folded down */
+    T('M69 54V74', 3.1, SKIN, { y: 21 }); dot(69, 53.2, 1.7, 0xf0c8a4, 24); for (const [x, y] of [[75.4, 68], [80.6, 69.2], [85.4, 71.2]]) T(`M${x} ${y}V77`, 2.8, SKIN, { y: 22 }); line('M72.500 67V77M78 67.500V78M83 69V78', 0x7d4f30, 0.55, 24.6);
+    T('M67.500 81.500L77.500 78', 3, SKIN, { y: 25.5 }); dot(78.5, 77.7, 1.5, 0xf0c8a4, 28);
+    root.userData.act = (s) => { const m = Math.max(0, Math.sin(Math.min(1, s * 1.35) * Math.PI)) ** 0.7; arm.position.x = -24 * k * m; arm.position.z = 23 * k * m; /* the finger comes to the lips */ };
   },
   r({ T, P, line, eye }) { /* a fishing rod bending over, with a fish */
     line('M70 60Q84 68 84 99', K, 0.9, 6); P('M84 97Q98 106 93 119L101 131H76L82 119Q71 106 84 97Z', 9, 0x5fa9d0); eye(87, 106, 2.5, 10.5); line('M78 112Q83.500 116 90 113', 0x2f6f94, 0.9, 10); line('M84 131L85 124M91 131L89 124', 0x2f6f94, 0.8, 10);
