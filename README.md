@@ -47,6 +47,6 @@ The approved drawings are in `design/letter-pictures.html`.
 - The camera looks straight down, so letters keep their true shape. The child and the crab lean back so that they can be seen (`LEAN` in `main.js`).
 - Tests: `_shared/test-tools/trace` in the games folder.
 - `bash tools/logo/make.sh <folder>` redraws the logo and icon.
-- Uses Three.js (MIT), the Andika font (OFL) and Kokoro voices made ahead of time (Apache 2.0).
+- Uses Three.js (MIT), the teacher's own font Readable (made from Azim) and Kokoro voices made ahead of time (Apache 2.0).
 - Letters go from a to z on the board, and the game suggests the next one in that order.
 - `tools/voice-in-sentence.mjs` made the voices for home, leaf, orange and umbrella (said inside a sentence, then cut out).

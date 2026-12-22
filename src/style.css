@@ -1,10 +1,10 @@
 :root { --u: clamp(7.5px, min(2.4vw, 2.05vh + 2.2px), 19px); --ink: #3a2413; --wood: #b9803f; --cane: #e9cb86; --go: #6fae3a; }
 @media (orientation: portrait) { :root { --u: clamp(9px, 2.75vw, 20px); } }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #f0d29a; font-family: Andika, sans-serif; color: var(--ink); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #f0d29a; font-family: Readable, sans-serif; color: var(--ink); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #ui { position: fixed; inset: 0; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-#ui button { pointer-events: auto; font: 700 calc(var(--u) * 2.1)/1 Andika, sans-serif; color: var(--ink); border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+#ui button { pointer-events: auto; font: 700 calc(var(--u) * 2.1)/1 Readable, sans-serif; color: var(--ink); border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
 #ui button:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
 svg { display: block; width: 100%; height: 100%; }
 [hidden] { display: none !important; }
@@ -30,7 +30,6 @@ svg { display: block; width: 100%; height: 100%; }
 .menu { position: absolute; bottom: calc(var(--u) * 2.2 + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.5); }
 .menu .btn:not(.go) { height: max(46px, calc(var(--u) * 5)); font-size: calc(var(--u) * 2.3) !important; } .menu .btn:not(.go) i { width: calc(var(--u) * 3.4); height: calc(var(--u) * 3.4); }
 .title .btn.go { height: calc(var(--u) * 7.8); padding: 0 calc(var(--u) * 3.4) !important; font-size: calc(var(--u) * 3.8) !important; border-radius: calc(var(--u) * 3.4); }
-.title .btn.go i { width: calc(var(--u) * 5.4); height: calc(var(--u) * 5.4); }
 .corner { position: absolute; top: calc(var(--u) * 1.2 + env(safe-area-inset-top)); display: flex; gap: calc(var(--u) * 1); z-index: 5; }
 .corner.l { left: calc(var(--u) * 1.4 + env(safe-area-inset-left)); } .corner.r { right: calc(var(--u) * 1.4 + env(safe-area-inset-right)); }
 
@@ -95,8 +94,8 @@ svg { display: block; width: 100%; height: 100%; }
 #ui .card { height: max(58px, calc(var(--u) * 7)); width: max(58px, calc(var(--u) * 7)); padding: calc(var(--u) * .4); border: calc(var(--u) * .3) solid var(--ink); border-radius: 26%; background: #fdf1d3; } .card img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 @media (orientation: portrait) { #ui .card { height: 14.5vh; width: 14.5vh; } }
 /* title: two ways to play */
-.two { display: flex; gap: calc(var(--u) * 1.6); } #ui .two .btn { font-size: calc(var(--u) * 3.2) !important; padding: 0 calc(var(--u) * 2) !important; gap: calc(var(--u) * .9); } .two .btn i { width: calc(var(--u) * 3.2) !important; height: calc(var(--u) * 5) !important; } .two .btn i.w { width: calc(var(--u) * 6.4) !important; } .two .calm { animation: none !important; }
-@media (orientation: portrait) { .two { gap: calc(var(--u) * 1); } #ui .two .btn { font-size: calc(var(--u) * 2.5) !important; padding: 0 calc(var(--u) * .9) !important; gap: calc(var(--u) * .4); } }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.6); } .two .calm { animation: none !important; }
+@media (orientation: portrait) { #ui .two .btn { font-size: calc(var(--u) * 3.4) !important; padding: 0 calc(var(--u) * 1.3) !important; } }
 /* the 25 words */
 .words .letters { --s: min(9.6vw, 23.5vh, 132px); width: calc(var(--s) * 10.1); }
 #ui .words .shell img { left: 24%; right: auto; top: 13%; width: 58%; left: 21%; } #ui .words .shell.got img { left: 28%; top: 4%; width: 44%; } #ui .words .shell.got svg.word { left: 12%; top: 43%; width: 76%; height: 38%; }
@@ -104,3 +103,7 @@ svg { display: block; width: 100%; height: 100%; }
 /* while a word is written the ear sits under the child, away from the tails */
 @media (orientation: landscape) { .for-word .dock:not(.end) { right: auto; left: calc(var(--u) * 2 + env(safe-area-inset-left)); } }
 @media (orientation: landscape) { .play .bar:not(.card) { padding: 0 calc(var(--u) * 1); gap: calc(var(--u) * .3); } .play .bar:not(.card) i { width: calc(var(--u) * 3.1); } }
+
+/* green buttons: made by _shared/game-kit/green-button.mjs */
+.btn.go, .btn.go small { text-shadow: 0 .07em 0 var(--ink); -webkit-text-stroke: .19em var(--ink); paint-order: stroke fill; letter-spacing: .035em; }
+/* end of green buttons */
