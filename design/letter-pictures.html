@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trace in the Sand: letters and words</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fbf3e2;color:#3b2a20;font:17px/1.45 Andika,"Trebuchet MS",sans-serif}
+main{max-width:1180px;margin:auto;padding:24px 18px 60px}
+h1{font-size:30px;margin:0 0 4px}h2{font-size:23px;margin:36px 0 10px}p{margin:4px 0 12px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.card{background:#fff;border:2px solid #e2cfa6;border-radius:14px;overflow:hidden}
+.pair{display:grid;grid-template-columns:1fr 1fr}
+.pair svg,.step svg{display:block;width:100%}
+.sand{background:#e6c78f}.pic{background:#fffaf0}
+.cap{padding:7px 12px 9px;border-top:2px solid #e2cfa6}.cap b{font-size:20px}.cap span{display:block;font-size:14px;color:#6d5643}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.step{background:#fff;border:2px solid #e2cfa6;border-radius:14px;overflow:hidden}
+.step p{padding:8px 12px;margin:0;font-size:16px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:12px}
+.word{background:#e6c78f;border-radius:12px;padding:4px 8px}.word svg{display:block;width:100%;height:92px}
+</style></head><body><main>
+<h1>Trace in the Sand: letters and words</h1>
+<p>These are flat sketches to check the ideas. The game will have 3D models in the same shapes.</p>
+<h2>How the picture hides in the letter</h2><div class="steps" id="steps"></div>
+<h2>All 26 letters</h2><p>Left: what the pupil writes. Right: the same lines inside the picture.</p><div class="grid" id="letters"></div>
+<h2>All 25 words</h2><div id="words"></div>
+</main><script>
+const K='#3b2a20';
+const cw='M75 75A25 25 0 1 0 25 75A25 25 0 1 0 75 75', cr='M25 75A25 25 0 1 1 75 75A25 25 0 1 1 25 75';
+const D={a:[cw,'M75 50V100'],b:['M25 0V100',cr],c:['M74 59A27 25 0 1 0 74 91'],d:[cw,'M75 0V100'],e:['M26 76H76A25 25 0 1 0 70 92'],
+f:['M74 14A18 18 0 0 0 40 22V100','M22 50H64'],g:[cw,'M75 50V122A20 17 0 0 1 36 128'],h:['M25 0V100','M25 74A25 23 0 0 1 75 74V100'],
+i:['M50 50V100','M50 28V28.1'],j:['M58 50V122A16 16 0 0 1 27 125','M58 28V28.1'],k:['M30 0V100','M72 50L32 78L74 100'],l:['M50 0V100'],
+m:['M18 50V100','M18 70A16 18 0 0 1 50 70V100','M50 70A16 18 0 0 1 82 70V100'],n:['M25 50V100','M25 74A25 23 0 0 1 75 74V100'],
+o:['M50 49A26 26 0 1 0 50 101A26 26 0 1 0 50 49'],p:['M25 50V140',cr],q:[cw,'M75 50V140'],r:['M30 50V100','M30 74A22 22 0 0 1 70 60'],
+s:['M70 56C62 46 32 46 32 62C32 76 70 72 70 87C70 104 36 104 28 92'],t:['M45 15V100','M25 50H68'],u:['M25 50V76A25 24 0 0 0 75 76V50','M75 50V100'],
+v:['M25 50L50 100L75 50'],w:['M14 50L32 100L50 62L68 100L86 50'],x:['M28 50L72 100','M72 50L28 100'],y:['M25 50L50 98','M75 50L28 140'],z:['M28 50H72L28 100H72']};
+const P=(d,f,w=3)=>`<path d="${d}" fill="${f}" stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const C=(x,y,r,f,w=3)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${K}" stroke-width="${w}"/>`;
+const N=(d,c=K,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const E=(x,y,r=3.6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${K}"/><circle cx="${x+1.2}" cy="${y-1.2}" r="${r*.35}" fill="#fff"/>`;
+/* a letter line with its own outline, so parts stay separate */
+const S=(d,c,w=11)=>N(d,K,w+5)+N(d,c,w);
+const leaf=(x,y,a,s=1,f='#6fb04a')=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">${P('M0 0C8 -14 24 -12 32 0C24 12 8 14 0 0Z',f,3/s)}${N('M3 0H24','#3f7a2c',2/s)}</g>`;
+/* word, how it fits, line colours, behind, in front */
+const G={
+a:['apple','Round apple, stalk at the side',['#d8412f','#8a5a2e'],C(50,75,25,'#f0705a'),leaf(75,50,-25)+N('M36 66Q39 58 47 57','#fff',4)],
+b:['bird','Tail straight up, round body',['#3f5fa8','#3f5fa8'],P('M72 66L92 74L72 82Z','#f2a33a')+N('M44 100V114M38 114H50M58 100V114M52 114H64')+C(50,75,25,'#a9c2ee'),E(62,68)+P('M32 76Q44 66 54 78Q44 92 32 76Z','#5c80cc')],
+c:['cat','A cat curled up asleep',['#e58a34'],C(53,75,27,'#f8c98a'),N('M34 58L41 65M27 72L37 75M31 90L40 85','#a85518',4)+P('M64 54L63 38L73 45H80L90 38L89 54Q90 68 76 68Q63 68 64 54Z','#f0a04c')+N('M68 55Q71 58 74 55M80 55Q83 58 86 55M75 61H79')],
+d:['duck','Round body, tall neck',['#e9b92e','#e9b92e'],P('M26 66L10 56L22 82Z','#f3cf57')+N('M46 100V112M40 112H54M62 100V112M56 112H70','#d9772b',4)+C(50,75,25,'#fbe28a'),P('M85 -4L106 2L85 9Z','#ee8a35')+C(75,2,14,'#f3cf57')+E(80,-2)+P('M34 76Q46 64 60 76Q48 92 34 76Z','#f0c23c')],
+e:['elephant','Round head, the trunk curls up from the end',['#7f95a8'],P('M80 71Q98 72 106 54Q112 80 84 85H76Z','#fff4d6')+P('M40 50C22 26 -6 34 -6 64C-6 92 14 108 34 98Z','#a9bac8')+P('M32 58C20 42 4 48 4 66C4 82 16 92 28 88Z','#eab8bd',2)+C(51,76,25,'#a9bac8')+N('M70 92C78 106 100 108 103 92Q104 84 97 83',K,16)+N('M70 92C78 106 100 108 103 92Q104 84 97 83','#a9bac8',11),N('M70 92L70.1 92','#7f95a8',11)+E(58,63,4)+N('M52 55Q58 51 64 55',K,2.4)+N('M46 48Q44 40 38 38M52 47Q52 39 48 35',K,2.6)+N('M82 98L79 104M93 97L95 103','#5d7084',2.2)],
+f:['fork','A noodle hangs over the fork',['#aab7bf'],['M23 50V-2','M40 50V-2','M61 50V-2'].map(d=>S(d,'#dbe3e7',7)).join('')+N('M40 50V100M22 50H64',K,16)+N('M40 50V100M22 50H64','#aab7bf',11)+N('M37 60V94','#eef3f5',2.6),S('M74 14C80 22 72 28 77 37','#f2c14a',6)+S('M74 14A18 18 0 0 0 40 22V29','#f2c14a',11)+N('M44 14Q50 6 60 7','#fff0b8',3),[]],
+g:['goat','Round face, curly beard',['#b98d62','#8a6744'],P('M42 54Q42 24 18 14Q22 38 30 58Z','#7d6a58')+P('M56 54Q56 24 82 14Q78 38 68 58Z','#7d6a58')+P('M27 72L6 66Q10 84 27 84Z','#d8b48c')+C(50,75,25,'#ead2b0'),E(41,70)+E(58,70)+P('M43 70Q50 60 57 70L59 92Q50 101 41 92Z','#fff4e2',2)+N('M46 83L50 87L54 83M50 87V92',K,2.4)+N('M83 112L91 116M82 126L89 134M68 138L70 147','#8a6744',4)],
+h:['home','Kampung home: tall post, round door',['#8a5a2e','#8a5a2e'],P('M14 52H92V102H14Z','#e2b877')+P('M2 56L50 14L104 56Z','#c96a45')+N('M30 38L22 52M46 26L40 52M58 28L64 52M74 38L84 52','#8f3f28')+P('M25 100V74A25 23 0 0 1 75 74V100Z','#ffdf8e')+C(50,82,9,'#b9794c')+P('M38 101Q38 90 50 90Q62 90 62 101Z','#3b8f9c')+P('M41 80Q41 71 50 71Q59 71 59 80Q50 75 41 80Z','#2f241f',2),E(47,83,1.8)+E(54,83,1.8)+N('M47 87Q50 90 54 87',K,2)+N('M4 103H100',K,5)],
+i:['insect','Stick insect: thin body, dot head',['#6f9c3a','#6f9c3a'],N('M50 60L28 48L18 58M50 60L72 48L82 58M50 74L26 72L14 84M50 74L74 72L86 84M50 88L32 98L26 112M50 88L68 98L74 112','#4d6f26',4)+N('M46 22L34 4M54 22L66 4','#4d6f26',3),E(46,27,2.4)+E(54,27,2.4)],
+j:['jump','Skipping rope: head is the dot',['#3f7fc0'],N('M18 66C-16 20 16 -22 57 -22C98 -22 130 20 98 66',K,6.500)+N('M18 66C-16 20 16 -22 57 -22C98 -22 130 20 98 66','#f2c14a',3.500)+N('M58 60L20 70M58 60L96 70',K,12)+N('M58 60L20 70M58 60L96 70','#c98d5e',7)+N('M50 58L42 61M66 58L74 61',K,15)+N('M50 58L42 61M66 58L74 61','#d9573f',10)+N('M16 75L20 62M100 75L96 62','#7a4d28',6)+P('M40 26Q38 4 58 4Q78 4 76 26L78 42Q70 46 68 38H48Q46 46 38 42Z','#2f241f')+C(58,27,14.500,'#dda577'),N('M58 50V88','#d9573f',13)+N('M52 93H64',K,2.6)+P('M44 22Q46 11 58 11Q70 11 72 22Q58 16 44 22Z','#2f241f',2)+N('M45 19Q58 12 71 19','#f2c14a',3.500)+E(52,28,2.8)+E(64,28,2.8)+N('M53 34Q58 39 63 34',K,2.4)+`<circle cx="48" cy="33" r="2.400" fill="#ee9a86"/><circle cx="68" cy="33" r="2.400" fill="#ee9a86"/>`+P('M33 116L22 114Q12 112 12 120Q12 128 20 134L32 136Z','#ee8a34')+N('M27 116L25 134','#fff',3)+N('M70 146H92M78 138H98','#c9a86a',3.500),['M58 50V122A16 16 0 0 1 30 127']],
+k:['key','Long key with two teeth',['#e3ab2f','#e3ab2f'],C(30,-5,18,'#e3ab2f')+C(30,-7,8,'#fffaf0'),N('M27 20V88','#fbe08a',3)],
+l:['leaf','One long leaf, line down the middle',['#4f9a3c'],P('M50 -12C84 14 84 66 50 98C16 66 16 14 50 -12Z','#8fce6d'),N('M50 26L66 14M50 26L34 14M50 48L70 34M50 48L30 34M50 70L66 57M50 70L34 57','#3f7a2c',3)],
+m:['mountain','Two round hills',['#4d8a4a','#4d8a4a','#4d8a4a'],C(50,42,14,'#f8c64a')+P('M4 101Q8 78 18 70A16 18 0 0 1 50 70A16 18 0 0 1 82 70Q94 78 98 101Z','#93c77e'),N('M2 102H98',K,4)+N('M30 66Q34 60 38 66M62 66Q66 60 70 66','#fff',4)],
+n:['net','Round top of a fishing net',['#a5713c','#a5713c'],P('M25 100V74A25 23 0 0 1 75 74V100Q66 126 50 128Q34 126 25 100Z','#dff0ee')+N('M34 60L66 118M50 52L73 96M27 72L52 126M66 60L34 118M50 52L27 96M73 72L48 126','#7fa8a4',2),P('M36 88Q46 76 60 87L70 79V97L60 90Q46 101 36 88Z','#ee8a4f')+E(43,87,2.2)],
+o:['orange','Round fruit',['#ee8a24'],C(50,75,26,'#f9b04f'),leaf(52,46,-30,.8)+N('M50 47V38','#8a5a2e',5)+N('M38 66Q41 59 48 58','#fff',4)+N('M58 82V83M50 88V89M62 72V73','#d9731a',4)],
+p:['pencil','A bendy pencil, sharp end down',['#f2c14a','#f2c14a'],'',P('M15 114H35L25 150Z','#f3dcbc')+P('M21.5 138H28.5L25 150Z',K,1)+N('M25 52V108','#d99a26',2.5)+N('M44 99L36 95',K,17)+N('M43 98.500L37 96','#f0909a',11)+N('M51 93V106M56 92V105','#9aa7ad',4),['M25 50V110',cr]],
+q:['quiet','Finger on the lips: shh!',['#a9714a'],P('M20 74C10 40 30 28 40 36C46 24 60 28 62 36C74 34 80 46 76 60L50 50Z','#2f241f')+C(20,79,7,'#a9714a')+S(cw,'#a9714a')+`<circle cx="50" cy="75" r="19.5" fill="#c48a5e"/>`,E(40,71,3.6)+E(55,71,3.6)+N('M36 63Q40 60 44 63M51 63Q55 60 58 63',K,2.2)+`<ellipse cx="52" cy="84" rx="3.6" ry="4.200" fill="#a63a34" stroke="${K}" stroke-width="1.5"/>`+N('M75 51V100','#fffaf0',19)+N('M75 73V79','#fffaf0',37)+S('M75 86V140','#3b8f9c',13)+S('M75 51V74','#b97f55',6)+N('M75 51V53','#e6b48c',3.5)+P('M63 72Q63 64 72 64H82Q90 66 89 76Q88 88 76 88Q63 88 63 72Z','#b97f55')+N('M65 72H74M65 79H74',K,2)+N('M69 95H81','#7cc6c9',3),[]],
+r:['rod','A fishing rod bending over',['#8a5a2e','#8a5a2e'],N('M70 60Q84 70 84 100',K,2),P('M84 98Q96 106 92 120L100 130H78L82 120Q74 106 84 98Z','#5fa9d0')+E(85,108,2.2)+N('M24 84H36M24 90H36','#f2a33a',4)],
+s:['snake','Curvy body',['#58a044'],'',N('M46 53H47M34 64H35M50 74H51M67 84H68M54 98H55','#f3d65c',6)+P('M62 52Q66 40 80 46Q90 53 82 61Q72 66 62 60Z','#6fbb58')+E(77,51,2.6)+N('M86 55L95 57L100 53M95 57L99 62','#d8412f',2.4)],
+t:['tiger','Standing up, arms out',['#ee9434','#ee9434'],N('M46 94Q74 112 80 84Q82 74 90 76',K,10)+N('M46 94Q74 112 80 84Q82 74 90 76','#ee9434',6)+C(32,-10,6,'#ee9434')+C(58,-10,6,'#ee9434'),C(45,4,18,'#f5a94e')+`<ellipse cx="45" cy="11" rx="9" ry="6.500" fill="#fff4e2"/>`+E(38,2,2.6)+E(52,2,2.6)+P('M42 7H48L45 11Z',K,1)+N('M45 11V13M41 14Q45 17 49 14',K,2)+N('M45 -13V-7M39 -12L40 -8M51 -12L50 -8',K,2.6)+N('M40 34H47M50 42H44M40 62H47M50 72H43M40 82H47M31 46V51M60 49V54',K,3)+P('M34 98H56V107H34Z','#fff4e2')],
+u:['umbrella','Open and upside down',['#d9573f','#d9573f'],P('M25 50V76A25 24 0 0 0 75 76V50Q67 58 58 50Q50 58 42 50Q33 58 25 50Z','#f7a08c')+N('M50 98V16Q50 4 61 4Q71 5 70 15','#8a5a2e',5),N('M42 52Q38 80 49 98M58 52Q62 80 51 98','#b33d28',2.4)+P('M10 18Q16 28 10 32Q4 28 10 18ZM88 24Q94 34 88 38Q82 34 88 24ZM28 14Q34 24 28 28Q22 24 28 14Z','#7cc6ea',2)],
+v:['vase','Narrow at the bottom',['#3f7fc0'],N('M36 50L26 18M50 50V6M64 50L74 18','#4f9a3c',4)+C(26,16,10,'#f3a0b8')+C(50,2,10,'#f8c64a')+C(74,16,10,'#f3a0b8')+C(26,16,3,'#f8c64a',1.5)+C(50,2,3,'#d9731a',1.5)+C(74,16,3,'#f8c64a',1.5)+P('M25 50H75L50 100Z','#a9c9ee'),N('M38 62H62','#fff',4)+P('M36 102H64V110H36Z','#3f7fc0')],
+w:['worm','Wiggly body',['#e58a86'],'',N('M17 68L26 64M23 85L32 82M37 77L46 81M54 81L63 77M68 82L77 85M74 64L83 68','#b85a5a',2.6)+C(86,48,11,'#f0a09a')+E(83,46,2.4)+E(91,46,2.4)+N('M83 52Q87 56 91 52',K,2.2)],
+x:['box','Crossed tape on the box',['#f3dc9a','#f3dc9a'],P('M16 42L28 28H96L84 42Z','#d9a865')+P('M84 42L96 28V94L84 108Z','#a87440')+P('M16 42H84V108H16Z','#c98f52'),''],
+y:['yoyo','Two strings, yoyo at the end',['#f3e2bd','#f3e2bd'],'',C(25,44,9,'#fffaf0')+C(25,44,4,'#f3e2bd',2)+P('M66 40Q62 22 72 18H92Q100 22 96 36Q92 50 78 52Q68 50 66 40Z','#b9794c')+N('M76 32V42M83 32V43M90 32V40',K,2.2)+C(26,134,18,'#d8412f')+C(26,134,10,'#f8c64a')+C(26,134,3.500,'#fffaf0',2)],
+z:['zip','Zigzag zip',['#c9ced2'],P('M12 34H88V116H12Z','#5c80cc'),N('M34 50H66','#6d7a82',7).replace('/>',' stroke-dasharray="1 8"/>')+N('M66 57L34 93','#6d7a82',7).replace('/>',' stroke-dasharray="1 8"/>')+N('M34 100H64','#6d7a82',7).replace('/>',' stroke-dasharray="1 8"/>')+P('M66 92H80V108H66Z','#f2a33a')+P('M70 108H76V124H70Z','#f2a33a')]};
+const VB='-8 -28 120 182';
+const groove=(ch,x=0)=>`<g transform="translate(${x} 0)">${[['#f7e3b8',17],['#9c713a',13],['#b98a4d',8]].map(([c,w])=>D[ch].map(d=>N(d,c,w)).join('')).join('')}</g>`;
+const dots=ch=>D[ch].map(d=>N(d,'#d2ab69',15)).join('')+D[ch].map(d=>N(d,'#fff8e6',3).replace('/>',' stroke-dasharray="1 8"/>')).join('');
+const pic=ch=>{const g=G[ch],w=ch==='j'||ch==='i'?13:11;
+ const L=g[5]||D[ch];return g[3]+L.map(d=>N(d,K,w+5)).join('')+L.map((d,i)=>N(d,g[2][i]||g[2][0],w)).join('')+g[4]};
+const svg=(b,c,vb=VB)=>`<svg class="${c}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
+const crab=(x,y)=>`<g transform="translate(${x} ${y})">${N('M-10 4L-19 9M-10 0L-20 1M10 4L19 9M10 0L20 1M-8 -6L-15 -14M8 -6L15 -14','#8a2a10')}<ellipse rx="13" ry="9" fill="#ee6a40" stroke="${K}" stroke-width="2.5"/>${C(-16,-16,4.5,'#ee6a40',2)}${C(16,-16,4.5,'#ee6a40',2)}${E(-4,-4,2.2)}${E(5,-4,2.2)}</g>`;
+document.getElementById('steps').innerHTML=[
+ [svg(pic('a'),'pic'),'<b>1. See it.</b> The apple appears. The pupil hears the sound, then "apple".'],
+ [svg(dots('a')+crab(72,60),'sand'),'<b>2. It becomes a letter.</b> The apple sinks into the sand. Its lines stay as the outline.'],
+ [svg(dots('a')+N('M75 75A25 25 0 1 0 25 75','#9c713a',13)+N('M75 75A25 25 0 1 0 25 75','#b98a4d',8)+crab(25,86),'sand'),'<b>3. Write it.</b> The crab leads. The finger makes the groove.'],
+ [svg(pic('a'),'sand'),'<b>4. It comes back.</b> The pupil\'s own letter rises up as the apple. Same sound again.']
+].map(s=>`<div class="step">${s[0]}<p>${s[1]}</p></div>`).join('');
+document.getElementById('letters').innerHTML=[...'satpinmdgockeurhbfljvwyzqx'].map(c=>`<div class="card" id="L${c}"><div class="pair">${svg(groove(c),'sand')}${svg(pic(c),'pic')}</div><div class="cap"><b>${G[c][0]}</b><span>${G[c][1]}</span></div></div>`).join('');
+const W=['cat bag hat van map','hen bed pen net leg','pig bin lip pin tin','dog pot log mop rod','sun bus cup mud hut'];
+document.getElementById('words').innerHTML=W.map(r=>`<div class="row">${r.split(' ').map(w=>`<div class="word" role="img" aria-label="${w}">${svg([...w].map((c,i)=>groove(c,i*98)).join(''),'','-8 -12 312 164')}</div>`).join('')}</div>`).join('');
+</script></body></html>
