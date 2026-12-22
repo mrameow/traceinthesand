@@ -1,6 +1,6 @@
 /* crab.js — the little guide who walks the letter, and the child's writing stick */
 import * as THREE from 'three';
-import { PAL, G, Builder } from './art.js';
+import { PAL, G, Builder, softEdge } from './art.js';
 
 export function makeCrab() {
   const RED = 0xe8683c, DARK = 0xc24a26, LIGHT = 0xf59a6a, root = new THREE.Group(), body = new THREE.Group(); root.add(body);
@@ -17,7 +17,7 @@ export function makeCrab() {
     tick(t, dt, speed = 0) { st.walk += (Math.min(1, speed / 1.2) - st.walk) * Math.min(1, dt * 10); const w = st.walk; legs.forEach(l => { const { s, i } = l.userData, ph = t * 22 + i * 2.1 + (s > 0 ? 1.5 : 0); l.rotation.z = s * (0.04 + w * 0.32 * Math.max(0, Math.sin(ph))); l.rotation.y = w * 0.35 * Math.cos(ph); });
       st.hop = Math.max(0, st.hop - dt); st.tap = Math.max(0, st.tap - dt); const h = st.hop / 0.45; body.position.y = Math.sin(h * Math.PI) * 0.45 + 0.02 * Math.sin(t * 3) + w * 0.03 * Math.abs(Math.sin(t * 22)); body.rotation.z = w * 0.06 * Math.sin(t * 22);
       claws.forEach((c, i) => { const k = st.tap > 0 && i === 1 ? Math.abs(Math.sin(t * 12)) : 0; c.rotation.x = -0.12 * Math.sin(t * 2 + i) + k * 0.7; c.rotation.y = (i ? -1 : 1) * 0.12 * Math.sin(t * 1.6); }); } };
-  return root;
+  return softEdge(root, 1.3);
 }
 
 /* the tip is at 0,0,0 and the stick runs up +y */

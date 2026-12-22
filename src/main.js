@@ -11,6 +11,7 @@ import { layout, layoutWord, letterSVG, wordSVG, shellSVG, SHAPES, RULES, WORD_W
 import { makeLetter } from './letters3d.js';
 import { makeObject } from './things.js';
 import { makePicture, makeShell, hasPicture, REACH } from './pictures.js';
+import { keepFresh, version } from './update.js';
 import { LETTERS, READY, PICTURE, WORDS } from './words.js';
 import { ICON } from './icons.js';
 import * as A from './audio.js';
@@ -132,14 +133,14 @@ function clean() { jobs = []; A.hush(); say(null); point(null); ring.visible = f
 const corner = (L, back) => { button('btn round small', 'home', '', el('div', 'corner l', '', L), back, 'Home'); return el('div', 'corner r', '', L); };
 
 /* ---------- title: the child has just written a letter ---------- */
-let titleL = null;
+let titleL = null, lookForNew = () => {};
 function titleScene() { const x = lerp(-3.95, 0.75, narrow), z = lerp(-0.75, 1.0, narrow); titleL = layout('a', x, z + 0.85, 0.034); beach.page(x, z); beach.dig(titleL.strokes, lerp(0.45, 0.65, narrow)); const [ex, ez] = titleL.strokes.at(-1).at(-1); tipGoal.set(ex, 0.05, ez); seatGoal.set(titleL.x0 - lerp(0.75, 0.9, narrow), 0, titleL.z1 + lerp(0.2, 0.9, narrow)); crab.position.set(lerp(4.2, 6, narrow), 0, 2) /* on a tall screen only the crab on the logo is seen */; sendCrab(crab.position.x, crab.position.z); }
 function title() {
   clean(); view = 'title'; titleScene(); moveKid(0, true); moveCam(0, true);
   const L = newLayer('title'); el('div', 'logo', '<h1><img src="logo.png" alt="Trace in the Sand" draggable="false"></h1>', L);
   const menu = el('div', 'menu', '', L), two = el('div', 'two', '', menu), b1 = button('btn go', '', 'Letters', two, () => { A.fx('yes'); pick(); }), b2 = button('btn go', '', 'Words', two, () => { A.fx('yes'); pickWord(); }), go = LETTERS.every(c => shells.has(c)) ? b2 : b1; b1.insertAdjacentHTML('afterbegin', `<i>${letterSVG('a', '#fffaf0', 15)}</i>`); b2.insertAdjacentHTML('afterbegin', `<i class="w">${wordSVG('cat', '#fffaf0', '#fffaf0', 15)}</i>`); (go === b1 ? b2 : b1).classList.add('calm'); button('btn', 'ear', 'Letter sounds', menu, practice);
   const c = el('div', 'corner r', '', L); soundButton(c); if (document.fullscreenEnabled) button('btn round small', 'full', '', c, () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }, 'Full screen');
-  point(onEl(go), 2.5);
+  el('div', 'ver', 'v' + version, L); point(onEl(go), 2.5); lookForNew();
 }
 
 /* ---------- letter sounds ---------- */
@@ -309,4 +310,4 @@ function frame(ms) {
 }
 document.fonts.load('700 40px Andika').catch(() => {}).then(() => { resize(); title(); step(0.016); renderer.render(scene, cam); requestAnimationFrame(frame); const l = $('#load'); l.style.opacity = 0; setTimeout(() => l.remove(), 600); });
 if (TEST) window.__ft = { step: (s) => { for (let t = 0; t < s; t += 0.03) step(0.03); renderer.render(scene, cam); }, snap: () => { moveCam(0, true); step(0.01); renderer.render(scene, cam); }, info: () => renderer.info.render, get game() { return game; }, get view() { return view; }, A, title, pick, pickWord, practice, start, startWord, shells, wordShells, words: LIST, paper, project, dots, arrows, bubble, scene, cam, crab, kid, picture, get jobs() { return jobs.length; } };
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+lookForNew = keepFresh(() => !!layer && layer.classList.contains('title'));
