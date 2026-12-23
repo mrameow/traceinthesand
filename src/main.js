@@ -154,17 +154,26 @@ function practice() {
 }
 
 /* ---------- my shells: pick a letter, or look at what the river gave ---------- */
+/* the letter on a shell, in the Readable font, in the shell's own 100 x 100 space: alone in the middle, or on the left with its picture on the right.
+   Placed by its ink, so every letter sits in the middle of its half; one writing line for all. */
+const inkOf = document.createElement('canvas').getContext('2d');
+function shellLetter(ch, got, col) {
+  const size = got ? 'mw'.includes(ch) ? 35 : 41 : 54 /* m and w are wide */, mid = got ? 30.5 : 50; inkOf.font = '700 100px Readable'; const m = inkOf.measureText(ch), x = mid - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 200 * size;
+  return `<svg class="shape" viewBox="-1 -1 102 101" aria-hidden="true"><text x="${x.toFixed(2)}" y="${got ? 58 : 62}" font-family="Readable" font-weight="700" font-size="${size}" fill="${col}">${ch}</text></svg>`;
+}
 function pick() {
   clean(); view = 'title'; titleScene(); const L = newLayer('board pick'); el('h2', '', 'Pick a letter', L); const grid = el('div', 'letters shells', '', L), next = LETTERS.find(c => canPlay(c) && !shells.has(c)) || LETTERS.find(canPlay), mine = []; let target;
-  for (const ch of LETTERS) { const got = shells.has(ch), ok = canPlay(ch), b = button(`letter shell ${got ? 'got' : ''} ${ch === next ? 'now' : ''}`, null, '', grid, () => { A.fx('tap'); start(ch); }, 'letter ' + ch); b.innerHTML = shellSVG(ch.charCodeAt(0) - 97, !ok) + letterSVG(ch, ok ? '#3a2413' : '#6d614d') + (got ? '<img alt="">' : ''); b.disabled = !ok; if (ch === next) target = b; if (got) mine.push([ch, $('img', b)]); }
+  for (const ch of LETTERS) { const got = shells.has(ch), ok = canPlay(ch), b = button(`letter shell ${got ? 'got' : ''} ${ch === next ? 'now' : ''}`, null, '', grid, () => { A.fx('tap'); start(ch); }, 'letter ' + ch); b.innerHTML = shellSVG(ch.charCodeAt(0) - 97, !ok) + shellLetter(ch, got, ok ? '#3a2413' : '#6d614d') + (got ? '<img alt="">' : ''); b.disabled = !ok; if (ch === next) target = b; if (got) mine.push([ch, $('img', b)]); }
   /* draw the little pictures one by one, so the board opens at once on a slow phone */
   mine.forEach(([ch, img], i) => after(pics[ch] ? 0 : 0.05 + i * 0.05, () => { img.src = picture(ch).url; if (i === mine.length - 1) donePics(); })); soundButton(corner(L, title)); point(onEl(target), 2);
 }
 
 /* ---------- my words: 25 shells, one colour for each vowel ---------- */
+/* the word under its picture, in the Readable font, the vowel in its own colour */
+const shellWord = (w) => `<svg class="shape" viewBox="-1 -1 102 101" aria-hidden="true"><text x="50" y="70" text-anchor="middle" font-family="Readable" font-weight="700" font-size="29" fill="#3a2413">${[...w].map(c => 'aeiou'.includes(c) ? `<tspan fill="#c2351f">${c}</tspan>` : c).join('')}</text></svg>`;
 function pickWord() {
   clean(); view = 'title'; titleScene(); const L = newLayer('board pick words'); el('h2', '', 'Pick a word', L); const grid = el('div', 'letters shells', '', L), next = LIST.find(w => !wordShells.has(w)) || LIST[0], mine = []; let target;
-  for (const w of LIST) { const got = wordShells.has(w), b = button(`letter shell ${got ? 'got' : ''} ${w === next ? 'now' : ''}`, null, '', grid, () => { A.fx('tap'); startWord(w); }, 'word ' + w); b.innerHTML = shellSVG(groupOf(w)) + '<img alt="">' + (got ? wordSVG(w) : ''); if (w === next) target = b; mine.push([w, $('img', b)]); }
+  for (const w of LIST) { const got = wordShells.has(w), b = button(`letter shell ${got ? 'got' : ''} ${w === next ? 'now' : ''}`, null, '', grid, () => { A.fx('tap'); startWord(w); }, 'word ' + w); b.innerHTML = shellSVG(groupOf(w)) + '<img alt="">' + (got ? shellWord(w) : ''); if (w === next) target = b; mine.push([w, $('img', b)]); }
   mine.forEach(([w, img], i) => after(pics[w] ? 0 : 0.03 + i * 0.04, () => { img.src = picture(w).url; if (i === mine.length - 1) donePics(); })); soundButton(corner(L, title)); point(onEl(target), 2.5);
 }
 
