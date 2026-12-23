@@ -11,17 +11,19 @@ import { layout, layoutWord, letterSVG, wordSVG, shellSVG, SHAPES, RULES, WORD_W
 import { makeLetter } from './letters3d.js';
 import { makeObject } from './things.js';
 import { makePicture, makeShell, hasPicture, REACH } from './pictures.js';
-import { keepFresh, version } from './update.js'; import { homeButton, screenButton } from './hub.js';
+import { keepFresh, version } from './update.js'; import { homeButton, screenButton } from './hub.js'; import * as W from './who.js';
 import { LETTERS, READY, PICTURE, WORDS } from './words.js';
 import { ICON } from './icons.js';
 import * as A from './audio.js';
 
 /* ---------- saved progress ---------- */
 const TEST = location.search === '?test'; /* testing never touches a child's progress */
-const load = (k, d) => { if (TEST) return d; try { return JSON.parse(localStorage.getItem('sand3d-' + k)) ?? d; } catch (e) { return d; } };
-const save = (k, v) => { if (TEST) return; try { localStorage.setItem('sand3d-' + k, JSON.stringify(v)); } catch (e) { /* private window: play without saving */ } };
-const shells = new Set([].concat(load('shells', [])).filter(c => LETTERS.includes(c)));
-const LIST = WORDS.flat(), wordShells = new Set([].concat(load('words', [])).filter(w => LIST.includes(w))), groupOf = (w) => WORDS.findIndex(g => g.includes(w));
+const load = (k, d) => W.load('sand3d-' + k, d); /* each pupil has their own shells (who.js) */
+const save = (k, v) => { if (TEST) return; W.save('sand3d-' + k, v); count(); };
+const shells = new Set(), LIST = WORDS.flat(), wordShells = new Set(), groupOf = (w) => WORDS.findIndex(g => g.includes(w));
+const count = () => W.prize('traceinthesand', shells.size + wordShells.size, LETTERS.length + LIST.length, 'shells');
+function mine() { shells.clear(); wordShells.clear(); [].concat(load('shells', [])).forEach(c => LETTERS.includes(c) && shells.add(c)); [].concat(load('words', [])).forEach(w => LIST.includes(w) && wordShells.add(w)); if (W.now()) count(); }
+mine(); W.setup({ sound: (k) => { A.start(); A.fx(k === 'yes' ? 'yes' : 'tap'); }, changed() { mine(); title(); } });
 const canPlay = (c) => READY.includes(c) && hasPicture(c);
 
 /* ---------- page ---------- */
@@ -139,8 +141,8 @@ function title() {
   clean(); view = 'title'; titleScene(); moveKid(0, true); moveCam(0, true);
   const L = newLayer('title'); el('div', 'logo', '<h1><img src="logo.png" alt="Trace in the Sand" draggable="false"></h1>', L);
   homeButton((tap) => { if (L.isConnected) button('btn round small', 'home', '', el('div', 'corner l', '', L), () => { A.fx('tap'); tap(); }, 'All games'); });
-  const menu = el('div', 'menu', '', L), two = el('div', 'two', '', menu), b1 = button('btn go', '', 'Letters', two, () => { A.fx('yes'); pick(); }), b2 = button('btn go', '', 'Words', two, () => { A.fx('yes'); pickWord(); }), go = LETTERS.every(c => shells.has(c)) ? b2 : b1; (go === b1 ? b2 : b1).classList.add('calm'); button('btn', 'ear', 'Letter sounds', menu, practice);
-  const c = el('div', 'corner r', '', L); soundButton(c); screenButton((tap) => button('btn round small', 'full', '', c, tap, 'Full screen'));
+  const menu = el('div', 'menu', '', L), two = el('div', 'two', '', menu), b1 = button('btn go', '', 'Letters', two, () => { A.fx('yes'); W.need(pick); }), b2 = button('btn go', '', 'Words', two, () => { A.fx('yes'); W.need(pickWord); }), go = LETTERS.every(c => shells.has(c)) ? b2 : b1; (go === b1 ? b2 : b1).classList.add('calm'); button('btn', 'ear', 'Letter sounds', menu, practice);
+  W.chip(L); const c = el('div', 'corner r', '', L); soundButton(c); screenButton((tap) => button('btn round small', 'full', '', c, tap, 'Full screen'));
   el('div', 'ver', 'v' + version, L); point(onEl(go), 2.5); lookForNew();
 }
 
@@ -305,10 +307,10 @@ function step(dt) {
   moveCrab(dt); moveKid(dt); beach.tick(now); dots.tick(dt); bits.tick(dt); ring.userData.tick(now); if (g && g.shell && g.phase === 'shell') g.shell.rotation.y = 0.06 * Math.sin(now * 1.2); moveCam(dt); overlay();
 }
 function frame(ms) {
-  requestAnimationFrame(frame); const raw = (ms - last) / 1000 || 0; last = ms; step(Math.min(raw, 0.05)); renderer.render(scene, cam);
+  requestAnimationFrame(frame); if (W.isOpen()) { last = ms; return; } const raw = (ms - last) / 1000 || 0; last = ms; step(Math.min(raw, 0.05)); renderer.render(scene, cam);
   /* weak phone: draw fewer pixels, then drop shadows */
   if (raw < 0.5 && ++frames > 60) { slow += raw > 0.03 ? 1 : 0; if (frames > 150) { if (slow > 45) { if (dpr > 0.8) { dpr = Math.max(0.75, dpr - 0.35); renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); } else if (beach.sun.castShadow) beach.sun.castShadow = false; } frames = 60; slow = 0; } }
 }
 document.fonts.load('700 40px Readable').catch(() => {}).then(() => { resize(); title(); step(0.016); renderer.render(scene, cam); requestAnimationFrame(frame); const l = $('#load'); l.style.opacity = 0; setTimeout(() => l.remove(), 600); });
 if (TEST) window.__ft = { step: (s) => { for (let t = 0; t < s; t += 0.03) step(0.03); renderer.render(scene, cam); }, snap: () => { moveCam(0, true); step(0.01); renderer.render(scene, cam); }, info: () => renderer.info.render, get game() { return game; }, get view() { return view; }, A, title, pick, pickWord, practice, start, startWord, shells, wordShells, words: LIST, paper, project, dots, arrows, bubble, scene, cam, crab, kid, picture, get jobs() { return jobs.length; } };
-lookForNew = keepFresh(() => !!layer && layer.classList.contains('title'));
+lookForNew = keepFresh(() => !!layer && layer.classList.contains('title') && !W.isOpen());

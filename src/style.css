@@ -104,6 +104,7 @@ svg { display: block; width: 100%; height: 100%; }
 @media (orientation: landscape) { .for-word .dock:not(.end) { right: auto; left: calc(var(--u) * 2 + env(safe-area-inset-left)); } }
 @media (orientation: landscape) { .play .bar:not(.card) { padding: 0 calc(var(--u) * 1); gap: calc(var(--u) * .3); } .play .bar:not(.card) i { width: calc(var(--u) * 3.1); } }
 
+
 /* green buttons: made by _shared/game-kit/green-button.mjs */
 .btn.go, .btn.go small { text-shadow: 0 .07em 0 var(--ink); -webkit-text-stroke: .19em var(--ink); paint-order: stroke fill; letter-spacing: .035em; }
 /* end of green buttons */
